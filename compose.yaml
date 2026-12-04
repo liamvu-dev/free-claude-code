@@ -1,0 +1,28 @@
+include:
+  - path: ${MUSE2API_COMPOSE_FILE:-../muse2api/docker-compose.yml}
+
+services:
+  free-claude-code:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      - muse2api
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8082"
+      PROXY_AUTH_ENABLED: "true"
+      FCC_PROXY_TOKEN: ${FCC_PROXY_TOKEN:?Set FCC_PROXY_TOKEN in .env}
+      MODEL: custom_6d757365326170696d75736532617069/${MUSE2API_MODEL:-muse-chat}
+      FCC_CUSTOM_PROVIDERS: >-
+        [{"provider_id":"custom_6d757365326170696d75736532617069","display_name":"Muse2API",
+        "base_url":"http://muse2api:18610/v1","api_format":"openai_chat",
+        "api_keys":["${FCC_MUSE2API_KEY:?Set FCC_MUSE2API_KEY in .env}"],
+        "model_ids":["${MUSE2API_MODEL:-muse-chat}"]}]
+    ports:
+      - "127.0.0.1:${FCC_PROXY_PORT:-8082}:8082"
+    volumes:
+      - fcc-state:/home/fcc/.fcc
+
+volumes:
+  fcc-state:

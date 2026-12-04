@@ -97,6 +97,32 @@ FCC opens the Admin UI after starting. On Windows and macOS, use the tray or
 menu-bar icon to open Admin, restart, or quit. When using `fcc-server`, keep its
 terminal open.
 
+#### Docker with Muse2API
+
+Clone the Muse2API and Free Claude Code forks into sibling directories named
+`muse2api` and `free-claude-code`. In Muse2API, copy `.env.example` to `.env`
+and create `data/` with write access for container UID 1000. Set
+`MUSE2API_API_KEY` to a random hex key and set `MUSE2API_DRIVER=browser`
+to use a Muse account. You can leave the driver on `mock` to test the connection.
+
+In Free Claude Code, create a local `.env` with these values:
+
+```dotenv
+FCC_MUSE2API_KEY=<same hex key as MUSE2API_API_KEY>
+FCC_PROXY_TOKEN=<different random hex key>
+```
+
+Generate each hex key with `openssl rand -hex 32`. Run
+`docker compose up -d --build` from Free Claude Code. Compose starts both
+services and configures Muse2API as the Chat Completions provider. For the
+browser driver, import your Muse account through the Muse2API dashboard at
+`http://127.0.0.1:18610/dashboard`.
+
+Use `http://127.0.0.1:8082` as the Anthropic base URL and the value of
+`FCC_PROXY_TOKEN` as the client API token. For access from another machine,
+forward ports 8082 and 18610 over SSH as needed. The Compose services publish
+both ports on the server loopback address.
+
 <a id="nvidia-nim-provider"></a>
 
 ### 3. Configure NVIDIA NIM
